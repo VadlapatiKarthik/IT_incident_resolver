@@ -20,47 +20,53 @@ Leverages local LLMs (e.g., T5, Mistral) to generate:
 
 This drastically reduces Mean Time To Resolution (MTTR) while staying modular and API-free.
 
-⚙️ System Architecture
-+------------------------+
-|   New Incident Input   |
-|  (Short + Full Desc)   |
-+-----------+------------+
+## ⚙️ System Architecture
+
+```text
++-------------------------+
+|   New Incident Input    |
+| (Short + Full Desc)     |
++-----------+-------------+
             |
             v
-+------------------------+
-|  Embed Input (Text)    |  ← SentenceTransformer (e.g. all-MiniLM-L6-v2)
-+-----------+------------+
++-------------------------+
+|  Embed Input (Text)     |
+|  ← SentenceTransformer  |
+|    (all-MiniLM-L6-v2)   |
++-----------+-------------+
             |
             v
-+------------------------+
-|  Query Vector DB (FAISS)|
-|  → Top K Similar Incidents |
-+-----------+------------+
-            |
-            |     +----------------------------+
-            |     |  (Optional) RCA Classifier |
-            |     |  → Predict Root Cause Tag  |
-            |     +-------------+--------------+
-            |                   |
-            v                   |
-+-------------------------------+
-|  Construct LLM Prompt         |
-|  (Incident + Context + RCA)   |
-+-------------------------------+
++-------------------------+
+| Query Vector DB (FAISS) |
+| → Top K Similar Incidents|
++-----------+-------------+
             |
             v
-+-------------------------------+
-|  LLM Agent (Local / API-free) |
-|   ✅ Summarise incident        |
-|   ✅ Predict Root Cause        |
-+-------------------------------+
++-------------------------+
+| (Optional) RCA Classifier|
+| → Predict Root Cause Tag |
++-----------+-------------+
             |
             v
 +-------------------------------+
-|  Output:                      |
-|   - Short Summary             |
-|   - Root Cause (Text/Label)   |
-|   - References (Incident IDs) |
+|   Construct LLM Prompt        |
+| (Incident + Context + RCA)    |
++-----------+-------------------+
+            |
+            v
++-------------------------------+
+|    LLM Agent (Local / API)    |
+| Tasks:                        |
+|  ✅ Summarise Incident        |
+|  ✅ Predict Root Cause        |
++-----------+-------------------+
+            |
+            v
++-------------------------------+
+|            Output:            |
+|  - Short Summary              |
+|  - Root Cause (Text/Label)    |
+|  - References (Incident IDs)  |
 +-------------------------------+
 
 🎯 Solution Approach
